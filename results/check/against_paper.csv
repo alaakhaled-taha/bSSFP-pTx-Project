@@ -15,11 +15,12 @@ Theory,"Fig 1D 0:180, band",0.0324,0.0320 at 10 deg; 0.0220 at 15 deg,-1.1% at 1
 Theory,"Fig 1D State 1, smallest",0.0150,0.0145 at 10 deg; 0.0141 at 15 deg,-3.6% at 10 deg (inferred)
 Theory,"Fig 1D State 2, largest",0.0990,0.0971 at 10 deg; 0.0949 at 15 deg,-1.9% at 10 deg (inferred)
 Pulse design,P2 - P1 phase error,"map only, no number",1.08 deg RMSE,ours only
-Pulse design,"B1+ non-uniformity, CP",44% (in vivo),27%,same trend only
+Pulse design,"B1+ non-uniformity, CP",44% (in vivo),26.9%,same trend only
 Pulse design,"B1+ non-uniformity, single pulse",9% (in vivo),1.9%,same trend only
 Pulse design,"B1+ non-uniformity, P1 and P2",10% (in vivo),2.3% and 2.1%,same trend only
+Pulse design,Length of the single pulse,2.13 ms (in vivo),2.28 ms,same order
 Pulse design,Length of P1 and P2,3.62 and 3.93 ms (in vivo),2.28 and 2.28 ms,same order
-Measured images,"Fig 7 CoV, CP, 2 scans",0.33,0.098,not the same value
-Measured images,"Fig 7 CoV, conventional pTx, 2 scans",0.21,0.090,not the same value
+Measured images,"Fig 7 CoV, CP, 2 scans",0.33,0.099,not the same value
+Measured images,"Fig 7 CoV, conventional pTx, 2 scans",0.21,0.091,not the same value
 Measured images,"Fig 7 CoV, P1:P2, 1 scan",0.19,0.018,not the same value
 Measured images,Fig 7 ranking,CP > pTx > P1:P2,CP > pTx > P1:P2,same

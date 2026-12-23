@@ -1,4 +1,5 @@
 """Phantom, field maps, sequence parameters and output folders."""
+from functools import lru_cache
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -9,6 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_FILE = ROOT / "data" / "phantom_fieldmaps.mat"   # made by make_phantom_fieldmaps.m
 
 
+@lru_cache(maxsize=1)
 def load_phantom(path=DATA_FILE):
     """Return maps (images), ROI vectors (one value per pixel) and parameters.
 

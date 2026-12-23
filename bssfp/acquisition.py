@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .bloch import C0180, add_phase, free_precession
+from .bloch import add_phase, free_precession
 from .ptx import DT, GAMMA
 
 N_RECEIVE = 8
@@ -35,14 +35,9 @@ def sense(aliased, maps):
     return solution[..., 0], np.roll(solution[..., 1], -half, axis=0)
 
 
-def interleave(state1, state2, maps):
-    """Shortcut acquisition: Fourier transform of the two state images.
-
-    Even ky lines are taken from State 1 and odd lines from State 2.
-    """
-    k = np.fft.fft2(maps * state1)
-    k[:, 1::2] = np.fft.fft2(maps * state2)[:, 1::2]
-    return k
+def combine(images, maps):
+    """Coil combination of a fully sampled scan (sensitivities have RSS = 1)."""
+    return np.sum(np.conj(maps) * images, axis=0)
 
 
 def add_noise(kspace, fraction, ideal, seed=42):
@@ -93,24 +88,26 @@ def readout(ph, line, pulse_duration):
     return Readout(grad, samples)
 
 
-def scan(ph, freq, pair, maps):
-    """Play the P1:P2 sequence TR by TR with explicit Gx, Gy and ADC samples.
+def scan(ph, freq, pulses, cycle, maps):
+    """Play a bSSFP scan TR by TR with explicit Gx, Gy and ADC samples.
 
-    The scan starts in the two-TR steady state. TR number l acquires line l, so
-    P1 fills the even and P2 the odd lines. Off-resonance and T2 decay continue
-    during the readout. Returns the coil images (still aliased) and the change
-    of the steady state over the whole scan, which is zero if the gradients
-    are really balanced.
+    pulses and cycle repeat as in bloch.bssfp. The scan starts in the steady
+    state and TR number l acquires line l, so with [P1, P2] the even lines
+    follow P1 and the odd lines P2. Off-resonance and T2 decay continue during
+    the readout. Returns k-space per coil and the change of the steady state
+    over the whole scan, which is zero if the gradients are really balanced.
     """
-    n = ph.n
-    pulses = [add_phase(p, c) for p, c in zip(pair, C0180)]
+    n, n_tr = ph.n, max(len(pulses), len(cycle))
+    train = [add_phase(pulses[i % len(pulses)], cycle[i % len(cycle)]) for i in range(n_tr)]
     receive = maps[:, ph.mask]
-    trs = [p.then(free_precession(freq, ph.TR - p.duration, ph.T1, ph.T2)) for p in pulses]
-    cycle = trs[0].then(trs[1])
-    start = m = np.linalg.solve(np.eye(3) - cycle.A, cycle.b[..., None])[..., 0]
+    trs = [p.then(free_precession(freq, ph.TR - p.duration, ph.T1, ph.T2)) for p in train]
+    whole = trs[0]
+    for tr in trs[1:]:
+        whole = whole.then(tr)
+    start = m = np.linalg.solve(np.eye(3) - whole.A, whole.b[..., None])[..., 0]
     kspace = np.empty((len(maps), n, n), complex)
     for line in range(n):
-        pulse, phase = pulses[line % 2], C0180[line % 2]
+        pulse, phase = train[line % n_tr], cycle[line % len(cycle)]
         ro = readout(ph, line, pulse.duration)
         m = pulse(m)
         mxy, k = m[:, 0] + 1j * m[:, 1], ro.k

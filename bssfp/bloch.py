@@ -145,6 +145,11 @@ def tailored_phases(freq_hz, TR):
     return half, -half
 
 
+def ideal_pair(freq_hz, ph, flip_deg):
+    """P1 and P2 as perfect hard pulses: the theory curves only, not the images."""
+    return [hard_pulse(flip_deg, phase, np.size(freq_hz)) for phase in tailored_phases(freq_hz, ph.TR)]
+
+
 def images_from_states(state1, state2):
     """Image 1 = (S1 + S2)/2 and Image 2 = (S1 - S2)/2 (paper, Figure 2)."""
     return (state1 + state2) / 2, (state1 - state2) / 2

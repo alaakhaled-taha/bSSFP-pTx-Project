@@ -100,6 +100,14 @@ def design(maps, cp_weights, xy, freq, flip_deg, offsets=(0.0,), k=KT_POINTS,
     return [Design(area, k, subpulse) for area in areas]
 
 
+def cp_pulse(cp_weights, flip_deg):
+    """One rectangular pulse with the CP-mode phases, as short as B1_LIMIT allows."""
+    area = np.deg2rad(flip_deg) / (2 * np.pi * GAMMA)
+    steps = int(np.ceil(area / B1_LIMIT / DT))
+    steps += steps % 2                                           # centre on the raster
+    return Design(area * cp_weights[None, :], np.zeros((1, 2)), np.array([steps * DT]))
+
+
 # ------------------------------------------------------------------- waveforms
 @dataclass
 class Waveforms:

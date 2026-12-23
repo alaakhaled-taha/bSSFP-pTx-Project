@@ -7,11 +7,10 @@ import s2_cp_vs_ptx
 import s3_tailored_pulses
 import s4_alternating
 import s5_sense
-import s6_kt_points
-import s7_pulse_sequence
+import s6_pulse_sequence
 
 STAGES = (s1_signal_profile, s2_cp_vs_ptx, s3_tailored_pulses, s4_alternating,
-          s5_sense, s6_kt_points, s7_pulse_sequence)
+          s5_sense, s6_pulse_sequence)
 
 if __name__ == "__main__":
     start = time.time()

@@ -1,4 +1,4 @@
-"""S7: the pulse sequence, drawn from the same waveforms that S6 simulates.
+"""S6: the pulse sequence, drawn from the same waveforms that S3 to S5 simulate.
 
 Nothing here is a sketch: RF, Gx, Gy and the ADC samples are the arrays that
 are played through the Bloch equations. The phantom is 2D and the pulse is
@@ -8,10 +8,10 @@ import numpy as np
 
 from bssfp.acquisition import DWELL, readout
 from bssfp.bloch import C0180
-from bssfp.phantom import results_folder
+from bssfp.phantom import load_phantom, results_folder
 from bssfp.ptx import DT, GAMMA, N_CHANNELS, waveforms
 from bssfp.report import plt, save_figure, save_table
-from s6_kt_points import build
+from s3_tailored_pulses import tailored_pair
 
 BLUE, ORANGE, INK, MUTED = "#257de0", "#f47230", "#191919", "#666666"
 FIRST_LINE = 20             # phase-encoding line of the first TR drawn
@@ -75,8 +75,8 @@ def draw_sequence(ph, designs, out):
         ax[0].text(3.0 if x1 == ph.TE else 11, y * 1.04, name, color=INK, va="bottom")
         y *= 0.55
     fig.suptitle("Pulse sequence: single-scan P1:P2 bSSFP, two repetitions (2D phantom, no Gz)", weight="bold")
-    save_figure(fig, out / "S7_pulse_sequence.png")
-    save_table(out / "S7_sequence_waveforms.csv", [
+    save_figure(fig, out / "S6_pulse_sequence.png")
+    save_table(out / "S6_sequence_waveforms.csv", [
         {"time_ms": f"{a:.3f}", **{f"RF{c + 1}_uT": f"{abs(r) * 1e6:.4f}" for c, r in enumerate(column)},
          **{f"RF{c + 1}_deg": f"{np.degrees(np.angle(r)) if r else 0:.2f}" for c, r in enumerate(column)},
          "Gx_mT_m": f"{g[0] * 1e3:.4f}", "Gy_mT_m": f"{g[1] * 1e3:.4f}", "ADC": int(s)}
@@ -112,7 +112,7 @@ def draw_pulses(designs, out):
         a.set_ylabel(label)
     fig.colorbar(shown, ax=ax[1], label="deg")
     fig.suptitle("The two designed kT-points pulses: 13 sub-pulses with gradient blips between them", weight="bold")
-    save_figure(fig, out / "S7_kt_pulses.png")
+    save_figure(fig, out / "S6_kt_pulses.png")
 
     k = designs["P1"].k
     fig, a = plt.subplots(figsize=(5.6, 5.2), layout="constrained")
@@ -123,20 +123,20 @@ def draw_pulses(designs, out):
     a.set(xlabel="kx (1/m)", ylabel="ky (1/m)", aspect="equal", title="Order of the 13 kT-points")
     a.margins(0.15)
     a.grid(alpha=0.3)
-    save_figure(fig, out / "S7_kt_trajectory.png")
+    save_figure(fig, out / "S6_kt_trajectory.png")
 
 
 def main():
-    out = results_folder("S7")
-    ph, _, _, designs, *_ = build()
+    ph, out = load_phantom(), results_folder("S6")
+    designs = tailored_pair().designs
     t, _, grad, _ = draw_sequence(ph, designs, out)
     draw_pulses(designs, out)
     one_tr = (t > -designs["P1"].duration / 2) & (t < ph.TR - designs["P1"].duration / 2)
     net = np.abs(GAMMA * DT * grad[:, one_tr].sum(axis=1)).max()
     blips = np.max([np.abs(waveforms(d).grad).max() for d in designs.values()]) * 1e3
     slew = max(np.abs(np.diff(grad, axis=1)).max(), np.abs(np.diff(waveforms(designs["P1"]).grad)).max()) / DT
-    print(f"S7 net gradient moment of one TR: {net:.1e} 1/m (balanced)")
-    print(f"S7 largest blip {blips:.2f} mT/m, largest gradient {np.abs(grad).max() * 1e3:.2f} mT/m, "
+    print(f"S6 net gradient moment of one TR: {net:.1e} 1/m (balanced)")
+    print(f"S6 largest blip {blips:.2f} mT/m, largest gradient {np.abs(grad).max() * 1e3:.2f} mT/m, "
           f"largest slew rate {slew:.0f} T/m/s")
     return {"net_moment": float(net), "max_gradient_mT_m": float(np.abs(grad).max() * 1e3), "max_slew": float(slew)}
 
